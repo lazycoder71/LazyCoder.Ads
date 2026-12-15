@@ -1,0 +1,25 @@
+{
+  "name": "lazycoder.unity.ads",
+  "displayName": "LazyCoder Ads",
+  "version": "1.0.0",
+  "unity": "6000.4",
+  "description": "Ads solution for Unity.",
+  "keywords": [
+    "ads",
+    "unity"
+  ],
+  "bugs": {
+    "url": "https://github.com/lazycoder71/LazyCoder.Ads/issues",
+    "email": "lamnd.bounce@gmail.com"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/lazycoder71/LazyCoder.Ads.git"
+  },
+  "license": "MIT",
+  "author": {
+    "name": "Lam Nguyen",
+    "url": "https://www.facebook.com/theycallmelam",
+    "email": "lamnd.bounce@gmail.com"
+  }
+}
