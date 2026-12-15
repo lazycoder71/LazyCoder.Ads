@@ -8,6 +8,7 @@ namespace LazyCoder.Ads
         Interstitial,
         Rewarded,
         AppOpen,
+        Native,
     }
 }
 

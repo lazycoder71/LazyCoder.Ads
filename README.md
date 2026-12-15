@@ -43,7 +43,8 @@ Every script is wrapped in `#if LAZYCODER_ADMOB`, a version define the assembly 
 The config is `AdsSos`, created on first use at `Assets/Resources/ScriptableObjectSingleton/LazyCoder.Ads.AdsSos.asset`:
 
 - **Use Test Ads**: replaces the unit ids with Google's test units. Turn it off only for release builds.
-- **Android / Ios**: banner, interstitial, rewarded and app open unit ids. Leave a format empty to never load it.
+- **Android / Ios**: banner, interstitial, rewarded, app open and native unit ids. Leave a format empty to never load it.
+- **Native Template** (Small / Medium) and **Native Ad Choices Placement**.
 - **Banner Position**, **Interstitial Interval** (seconds since the last full-screen ad), **App Open On Resume**, **Retry Delay Max**.
 - **Consent Debug Geography** and **Test Device Ids**: test the consent form and get test ads on real devices (editor and development builds only).
 
@@ -65,6 +66,16 @@ Ads.HideBanner();
 ```
 
 An anchored adaptive banner, kept alive while hidden. `Ads.BannerHeightInPixels` and `Ads.EventBannerChanged` let UI make room for it.
+
+## Native
+
+```csharp
+Ads.ShowNative(AdPosition.Bottom);   // template at its natural size, pinned to an edge
+Ads.ShowNative(slotRectTransform);   // fitted into an empty slot of your UI
+Ads.HideNative();
+```
+
+A native overlay drawn by the SDK with Google's Small or Medium template, on top of the game, on Android and iOS. The slot is measured once when shown: the ad does not follow it if it moves. Each hide loads a fresh ad, so check `Ads.IsNativeReady` before showing; `Ads.NativeSizeInPixels` and `Ads.EventNativeChanged` help lay UI out around it.
 
 ## Interstitial
 
@@ -93,7 +104,7 @@ Shown automatically when the player returns to the game (**App Open On Resume**)
 Ads.IsNoAds = true;
 ```
 
-Removes banner, interstitial and app open ads; rewarded ads stay. It is not saved: set it at startup from the game's own purchase data.
+Removes banner, native, interstitial and app open ads; rewarded ads stay. It is not saved: set it at startup from the game's own purchase data.
 
 ## Privacy options
 

@@ -13,7 +13,7 @@ using UnityEngine;
 namespace LazyCoder.Ads
 {
     /// <summary>
-    /// AdMob (Google Mobile Ads) front door: consent, SDK init, banner, interstitial, rewarded and app open ads.
+    /// AdMob (Google Mobile Ads) front door: consent, SDK init, banner, native, interstitial, rewarded and app open ads.
     /// Every format preloads itself after init and reloads after each show, so callers only ask and show.
     /// </summary>
     public static class Ads
@@ -24,6 +24,7 @@ namespace LazyCoder.Ads
         private static AdsInterstitial s_interstitial = new();
         private static AdsRewarded s_rewarded = new();
         private static AdsAppOpen s_appOpen = new();
+        private static AdsNative s_native = new();
 
         private static UniTask? s_initTask;
         private static UniTask? s_sdkInitTask;
@@ -48,12 +49,17 @@ namespace LazyCoder.Ads
         /// </summary>
         public static event Action EventBannerChanged;
 
+        /// <summary>
+        /// The native ad appeared or disappeared: re-layout UI around it.
+        /// </summary>
+        public static event Action EventNativeChanged;
+
         public static bool IsInitialized { get; private set; }
 
         public static bool IsShowingFullScreen { get; private set; }
 
         /// <summary>
-        /// Removes banner, interstitial and app open ads (rewarded ads stay, the player asks for those).
+        /// Removes banner, native, interstitial and app open ads (rewarded ads stay, the player asks for those).
         /// Not saved here: set it again at startup from the game's own purchase data.
         /// </summary>
         public static bool IsNoAds
@@ -67,15 +73,26 @@ namespace LazyCoder.Ads
                 s_isNoAds = value;
 
                 if (value)
+                {
                     s_banner.Destroy();
+                    s_native.Hide();
+                }
                 else if (s_isBannerWanted && IsInitialized)
+                {
                     s_banner.Show();
+                }
             }
         }
 
         public static bool IsBannerShowing => s_banner.IsShowing;
 
         public static float BannerHeightInPixels => s_banner.HeightInPixels;
+
+        public static bool IsNativeReady => !s_isNoAds && s_native.IsReady;
+
+        public static bool IsNativeShowing => s_native.IsShowing;
+
+        public static Vector2 NativeSizeInPixels => s_native.SizeInPixels;
 
         public static bool IsInterstitialReady => !s_isNoAds && !IsInterstitialCoolingDown && s_interstitial.IsReady;
 
@@ -117,6 +134,34 @@ namespace LazyCoder.Ads
         {
             s_isBannerWanted = false;
             s_banner.Hide();
+        }
+
+        /// <summary>
+        /// Shows the native ad at its template's natural size, pinned to <paramref name="position"/>.
+        /// Called again while showing, it only moves the ad.
+        /// </summary>
+        /// <returns>False when not loaded yet or removed by <see cref="IsNoAds"/>.</returns>
+        public static bool ShowNative(AdPosition position)
+        {
+            return !s_isNoAds && IsInitialized && s_native.Show(position);
+        }
+
+        /// <summary>
+        /// Shows the native ad fitted to the screen area of <paramref name="target"/> (e.g. an empty slot in a popup),
+        /// measured once now: it does not follow the target afterwards. Called again while showing, it only moves the ad.
+        /// </summary>
+        /// <returns>False when not loaded yet, removed by <see cref="IsNoAds"/> or the target has no area.</returns>
+        public static bool ShowNative(RectTransform target)
+        {
+            return !s_isNoAds && IsInitialized && s_native.Show(target);
+        }
+
+        /// <summary>
+        /// Hides the native ad and loads a fresh one for the next show.
+        /// </summary>
+        public static void HideNative()
+        {
+            s_native.Hide();
         }
 
         /// <returns>True if the ad was shown; false when not ready, cooling down or removed by <see cref="IsNoAds"/>.</returns>
@@ -232,6 +277,7 @@ namespace LazyCoder.Ads
             s_interstitial = new AdsInterstitial();
             s_rewarded = new AdsRewarded();
             s_appOpen = new AdsAppOpen();
+            s_native = new AdsNative();
 
             s_initTask = null;
             s_sdkInitTask = null;
@@ -247,6 +293,7 @@ namespace LazyCoder.Ads
             EventFullScreenChanged = null;
             EventPaid = null;
             EventBannerChanged = null;
+            EventNativeChanged = null;
         }
 
         private static async UniTask InitInternalAsync()
@@ -324,11 +371,13 @@ namespace LazyCoder.Ads
             Log("Initialized");
 
             s_banner.EventChanged += Banner_EventChanged;
+            s_native.EventChanged += Native_EventChanged;
             AppStateEventNotifier.AppStateChanged += AppStateEventNotifier_AppStateChanged;
 
             s_interstitial.Request();
             s_rewarded.Request();
             s_appOpen.Request();
+            s_native.Request();
 
             if (s_isBannerWanted && !s_isNoAds)
                 s_banner.Show();
@@ -394,6 +443,11 @@ namespace LazyCoder.Ads
         private static void Banner_EventChanged()
         {
             EventBannerChanged?.Invoke();
+        }
+
+        private static void Native_EventChanged()
+        {
+            EventNativeChanged?.Invoke();
         }
 
         #endregion

@@ -30,6 +30,11 @@ namespace LazyCoder.Ads
         [Tooltip("Load retries back off 2, 4, 8… seconds, capped at this.")]
         [SerializeField, Min(1f)] private float _retryDelayMax = 64f;
 
+        [Title("Native")]
+        [SerializeField] private AdsNativeTemplate _nativeTemplate = AdsNativeTemplate.Medium;
+
+        [SerializeField] private AdChoicesPlacement _nativeAdChoicesPlacement = AdChoicesPlacement.TopRightCorner;
+
         [Title("Consent / Testing")]
         [SerializeField] private bool _tagForUnderAgeOfConsent;
 
@@ -46,6 +51,10 @@ namespace LazyCoder.Ads
         public static bool AppOpenOnResume => Instance._appOpenOnResume;
 
         public static float RetryDelayMax => Instance._retryDelayMax;
+
+        public static AdsNativeTemplate NativeTemplate => Instance._nativeTemplate;
+
+        public static AdChoicesPlacement NativeAdChoicesPlacement => Instance._nativeAdChoicesPlacement;
 
         public static bool TagForUnderAgeOfConsent => Instance._tagForUnderAgeOfConsent;
 
