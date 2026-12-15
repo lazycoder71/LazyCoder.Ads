@@ -1,7 +1,11 @@
 {
     "name": "LazyCoder.Ads",
     "rootNamespace": "LazyCoder.Ads",
-    "references": [],
+    "references": [
+        "LazyCoder.Core",
+        "LazyCoder.SO",
+        "UniTask"
+    ],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,
@@ -9,6 +13,12 @@
     "precompiledReferences": [],
     "autoReferenced": true,
     "defineConstraints": [],
-    "versionDefines": [],
+    "versionDefines": [
+        {
+            "name": "com.google.ads.mobile",
+            "expression": "",
+            "define": "LAZYCODER_ADMOB"
+        }
+    ],
     "noEngineReferences": false
 }

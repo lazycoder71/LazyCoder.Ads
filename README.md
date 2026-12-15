@@ -31,3 +31,75 @@ https://github.com/lazycoder71/LazyCoder.Ads.git
 ```
 
 
+# Requirements
+
+- [Google Mobile Ads Unity plugin](https://github.com/googleads/googleads-mobile-unity) (`com.google.ads.mobile`, 11.x), with the AdMob app ids filled in **Assets > Google Mobile Ads > Settings**.
+- LazyCoder Core, LazyCoder SO and UniTask.
+
+Every script is wrapped in `#if LAZYCODER_ADMOB`, a version define the assembly sets only when `com.google.ads.mobile` is installed: without the plugin the package compiles to nothing (and code calling `Ads` will not compile either).
+
+# Setup
+
+The config is `AdsSos`, created on first use at `Assets/Resources/ScriptableObjectSingleton/LazyCoder.Ads.AdsSos.asset`:
+
+- **Use Test Ads**: replaces the unit ids with Google's test units. Turn it off only for release builds.
+- **Android / Ios**: banner, interstitial, rewarded and app open unit ids. Leave a format empty to never load it.
+- **Banner Position**, **Interstitial Interval** (seconds since the last full-screen ad), **App Open On Resume**, **Retry Delay Max**.
+- **Consent Debug Geography** and **Test Device Ids**: test the consent form and get test ads on real devices (editor and development builds only).
+
+# Use
+
+## Initialization
+
+```csharp
+await Ads.InitAsync();
+```
+
+Shows the UMP consent form when the player's region requires it, initializes the SDK, then preloads every format. Each format reloads after it is shown and retries failed loads with a backoff, so the game only asks and shows.
+
+## Banner
+
+```csharp
+Ads.ShowBanner();
+Ads.HideBanner();
+```
+
+An anchored adaptive banner, kept alive while hidden. `Ads.BannerHeightInPixels` and `Ads.EventBannerChanged` let UI make room for it.
+
+## Interstitial
+
+```csharp
+bool shown = await Ads.ShowInterstitialAsync();
+```
+
+Returns false without showing when the ad is not loaded yet or **Interstitial Interval** has not passed.
+
+## Rewarded
+
+```csharp
+if (Ads.IsRewardedReady && await Ads.ShowRewardedAsync())
+    GiveReward();
+```
+
+Returns true only if the player earned the reward.
+
+## App open
+
+Shown automatically when the player returns to the game (**App Open On Resume**). Call `Ads.ShowAppOpenAsync()` to show it yourself, e.g. after the loading screen. Call `Ads.SkipNextAppOpen()` before sending the player out of the app on purpose (purchase, share, rating).
+
+## Remove ads
+
+```csharp
+Ads.IsNoAds = true;
+```
+
+Removes banner, interstitial and app open ads; rewarded ads stay. It is not saved: set it at startup from the game's own purchase data.
+
+## Privacy options
+
+When `Ads.IsPrivacyOptionsRequired` is true, show a button (e.g. in Settings) that calls `Ads.ShowPrivacyOptionsAsync()`.
+
+## Events
+
+- `Ads.EventFullScreenChanged(bool)`: a full-screen ad opened or closed; pause gameplay and audio.
+- `Ads.EventPaid(AdsRevenue)`: every paid impression (format, unit id, ad source, value, currency), for revenue analytics.
