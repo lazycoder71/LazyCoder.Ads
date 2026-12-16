@@ -12,7 +12,7 @@ namespace LazyCoder.Ads
     public class AdsSos : ScriptableObjectSingleton<AdsSos>
     {
         [Title("Ad Units")]
-        [Tooltip("Replaces the units below with Google's test units. Turn off only for release builds.")]
+        [Tooltip("Editor and development builds only: replaces the units below with Google's test units. Release builds always use the real units.")]
         [SerializeField] private bool _useTestAds = true;
 
         [SerializeField] private AdsUnitIds _android = new();
@@ -41,7 +41,7 @@ namespace LazyCoder.Ads
         [Tooltip("Editor and development builds only: pretend the device is in this region to test the consent form.")]
         [SerializeField] private DebugGeography _consentDebugGeography = DebugGeography.Disabled;
 
-        [Tooltip("Hashed device ids printed by the SDK in logcat / Xcode console; they get test ads and the debug consent geography.")]
+        [Tooltip("Editor and development builds only: hashed device ids printed by the SDK in logcat / Xcode console; they get test ads and the debug consent geography.")]
         [SerializeField] private List<string> _testDeviceIds = new();
 
         public static AdPosition BannerPosition => Instance._bannerPosition;
@@ -60,7 +60,11 @@ namespace LazyCoder.Ads
 
         public static DebugGeography ConsentDebugGeography => Instance._consentDebugGeography;
 
-        public static List<string> TestDeviceIds => Instance._testDeviceIds;
+        // Debug.isDebugBuild is true in the Editor and development builds only, so an asset left on test settings
+        // cannot ship test ads or test devices in a release build.
+        public static bool UseTestAds => Debug.isDebugBuild && Instance._useTestAds;
+
+        public static List<string> TestDeviceIds => Debug.isDebugBuild ? Instance._testDeviceIds : new List<string>();
 
         #region Functions -> Public
 
@@ -84,7 +88,7 @@ namespace LazyCoder.Ads
         {
             AdsSos sos = Instance;
 
-            if (sos._useTestAds)
+            if (UseTestAds)
                 return IsIos ? AdsUnitIds.TestIos : AdsUnitIds.TestAndroid;
 
             return IsIos ? sos._ios : sos._android;

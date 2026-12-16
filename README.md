@@ -42,7 +42,7 @@ Every script is wrapped in `#if LAZYCODER_ADMOB`, a version define the assembly 
 
 The config is `AdsSos`, created on first use at `Assets/Resources/ScriptableObjectSingleton/LazyCoder.Ads.AdsSos.asset`:
 
-- **Use Test Ads**: replaces the unit ids with Google's test units. Turn it off only for release builds.
+- **Use Test Ads**: replaces the unit ids with Google's test units in the editor and development builds; release builds always use the real units.
 - **Android / Ios**: banner, interstitial, rewarded, app open and native unit ids. Leave a format empty to never load it.
 - **Native Template** (Small / Medium) and **Native Ad Choices Placement**.
 - **Banner Position**, **Interstitial Interval** (seconds since the last full-screen ad), **App Open On Resume**, **Retry Delay Max**.
