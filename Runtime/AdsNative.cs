@@ -4,20 +4,26 @@ using System;
 using Cysharp.Threading.Tasks;
 using GoogleMobileAds.Api;
 using UnityEngine;
+#if UNITY_EDITOR
+// The SDK's editor client draws nothing for a native overlay: the editor shows a look-alike instead.
+using NativeAd = LazyCoder.Ads.AdsNativePlaceholder;
+#else
+using NativeAd = GoogleMobileAds.Api.NativeOverlayAd;
+#endif
 
 namespace LazyCoder.Ads
 {
     /// <summary>
     /// One native overlay ad drawn by the SDK with Google's templates, on top of the game.
     /// Preloaded like the full-screen formats; each hide throws the ad away and loads a fresh one,
-    /// so every show is a new impression.
+    /// so every show is a new impression. In the editor nothing is loaded: <see cref="AdsNativePlaceholder"/> stands in.
     /// </summary>
     internal sealed class AdsNative
     {
         // Google: a native ad should be shown within an hour of loading.
         private const float ExpireSeconds = 3600f;
 
-        private NativeOverlayAd _ad;
+        private NativeAd _ad;
         private string _adUnitId;
         private float _loadedTime;
         private bool _isLoading;
@@ -58,6 +64,9 @@ namespace LazyCoder.Ads
             _isLoading = true;
             _adUnitId = adUnitId;
 
+#if UNITY_EDITOR
+            Ad_Loaded(AdsNativePlaceholder.Create(), null);
+#else
             var options = new NativeAdOptions
             {
                 AdChoicesPlacement = AdsSos.NativeAdChoicesPlacement,
@@ -66,6 +75,7 @@ namespace LazyCoder.Ads
 
             NativeOverlayAd.Load(adUnitId, new AdRequest(), options,
                 (ad, error) => Ads.RunOnMainThread(() => Ad_Loaded(ad, error)));
+#endif
         }
 
         public bool Show(AdPosition position)
@@ -105,7 +115,7 @@ namespace LazyCoder.Ads
             Vector2 max = RectTransformUtility.WorldToScreenPoint(camera, corners[2]);
 
             // The SDK lays templates out in dp (points on iOS) from the top-left; Unity's screen space is pixels from the bottom-left.
-            float scale = MobileAds.Utils.GetDeviceScale();
+            float scale = GetDeviceScale();
             if (scale <= 0f)
                 scale = 1f;
 
@@ -184,7 +194,16 @@ namespace LazyCoder.Ads
             };
         }
 
-        private void Ad_Loaded(NativeOverlayAd ad, LoadAdError error)
+        private static float GetDeviceScale()
+        {
+#if UNITY_EDITOR
+            return AdsNativePlaceholder.DeviceScale;
+#else
+            return MobileAds.Utils.GetDeviceScale();
+#endif
+        }
+
+        private void Ad_Loaded(NativeAd ad, LoadAdError error)
         {
             _isLoading = false;
 

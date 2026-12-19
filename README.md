@@ -77,6 +77,8 @@ Ads.HideNative();
 
 A native overlay drawn by the SDK with Google's Small or Medium template, on top of the game, on Android and iOS. The slot is measured once when shown: the ad does not follow it if it moves. Each hide loads a fresh ad, so check `Ads.IsNativeReady` before showing; `Ads.NativeSizeInPixels` and `Ads.EventNativeChanged` help lay UI out around it.
 
+In the editor, where the SDK draws no native, a placeholder painted with IMGUI stands in: a rough Small / Medium look-alike, over every canvas, at the size and place the real ad would take, with that size in dp written on it. It does not block touches. The Game view is treated as a phone whose short side is 411 dp.
+
 ## Interstitial
 
 ```csharp

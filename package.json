@@ -1,7 +1,7 @@
 {
   "name": "lazycoder.unity.ads",
   "displayName": "LazyCoder Ads",
-  "version": "1.2.1",
+  "version": "1.3.0",
   "unity": "6000.4",
   "description": "AdMob (Google Mobile Ads) helper for Unity: consent, banner, native, interstitial, rewarded and app open ads.",
   "keywords": [
