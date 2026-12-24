@@ -65,7 +65,7 @@ namespace LazyCoder.Ads
             _adUnitId = adUnitId;
 
 #if UNITY_EDITOR
-            Ad_Loaded(AdsNativePlaceholder.Create(), null);
+            LoadPlaceholderAsync().Forget();
 #else
             var options = new NativeAdOptions
             {
@@ -224,6 +224,18 @@ namespace LazyCoder.Ads
             ad.OnAdPaid += adValue => Ads.RunOnMainThread(() =>
                 Ads.RaisePaid(new AdsRevenue(AdsFormat.Native, adUnitId, Ads.GetAdSourceName(ad.GetResponseInfo), adValue)));
         }
+
+#if UNITY_EDITOR
+        // Never within the call, like a real load: Hide() requests the next ad and often runs from the OnDisable of
+        // a page whose scene is closing, where Unity reports any GameObject created as not cleaned up.
+        private async UniTaskVoid LoadPlaceholderAsync()
+        {
+            bool cancelled = await UniTask.NextFrame(Application.exitCancellationToken).SuppressCancellationThrow();
+
+            if (!cancelled)
+                Ad_Loaded(AdsNativePlaceholder.Create(), null);
+        }
+#endif
 
         private async UniTaskVoid RetryAsync()
         {
