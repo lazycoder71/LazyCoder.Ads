@@ -21,6 +21,9 @@ namespace LazyCoder.Ads
         [Title("Config")]
         [SerializeField] private AdPosition _bannerPosition = AdPosition.Bottom;
 
+        [Tooltip("Seconds after the game starts before the first interstitial can show.")]
+        [SerializeField, Min(0f)] private float _interstitialStartDelay = 120f;
+
         [Tooltip("Minimum seconds between the end of any full-screen ad and the next interstitial.")]
         [SerializeField, Min(0f)] private float _interstitialInterval = 30f;
 
@@ -45,6 +48,8 @@ namespace LazyCoder.Ads
         [SerializeField] private List<string> _testDeviceIds = new();
 
         public static AdPosition BannerPosition => Instance._bannerPosition;
+
+        public static float InterstitialStartDelay => Instance._interstitialStartDelay;
 
         public static float InterstitialInterval => Instance._interstitialInterval;
 

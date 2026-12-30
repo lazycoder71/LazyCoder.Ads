@@ -33,6 +33,7 @@ namespace LazyCoder.Ads
         private static bool s_isNoAds;
         private static bool s_isAppOpenSkipped;
         private static float s_lastFullScreenTime = float.NegativeInfinity;
+        private static float s_startTime;
 
         /// <summary>
         /// True while a full-screen ad covers the game: pause gameplay and audio on it.
@@ -107,6 +108,7 @@ namespace LazyCoder.Ads
             ConsentInformation.PrivacyOptionsRequirementStatus == PrivacyOptionsRequirementStatus.Required;
 
         private static bool IsInterstitialCoolingDown =>
+            Time.realtimeSinceStartup - s_startTime < AdsSos.InterstitialStartDelay ||
             Time.realtimeSinceStartup - s_lastFullScreenTime < AdsSos.InterstitialInterval;
 
         #region Functions -> Public
@@ -164,7 +166,7 @@ namespace LazyCoder.Ads
             s_native.Hide();
         }
 
-        /// <returns>True if the ad was shown; false when not ready, cooling down or removed by <see cref="IsNoAds"/>.</returns>
+        /// <returns>True if the ad was shown; false when not ready, still in the start delay, cooling down or removed by <see cref="IsNoAds"/>.</returns>
         public static UniTask<bool> ShowInterstitialAsync()
         {
             if (s_isNoAds || IsInterstitialCoolingDown)
@@ -286,6 +288,7 @@ namespace LazyCoder.Ads
             s_isNoAds = false;
             s_isAppOpenSkipped = false;
             s_lastFullScreenTime = float.NegativeInfinity;
+            s_startTime = Time.realtimeSinceStartup;
 
             IsInitialized = false;
             IsShowingFullScreen = false;

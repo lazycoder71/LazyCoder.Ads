@@ -45,7 +45,7 @@ The config is `AdsSos`, created on first use at `Assets/Resources/ScriptableObje
 - **Use Test Ads**: replaces the unit ids with Google's test units in the editor and development builds; release builds always use the real units.
 - **Android / Ios**: banner, interstitial, rewarded, app open and native unit ids. Leave a format empty to never load it.
 - **Native Template** (Small / Medium) and **Native Ad Choices Placement**.
-- **Banner Position**, **Interstitial Interval** (seconds since the last full-screen ad), **App Open On Resume**, **Retry Delay Max**.
+- **Banner Position**, **Interstitial Start Delay** (seconds after the game starts before the first interstitial, 120 by default), **Interstitial Interval** (seconds since the last full-screen ad), **App Open On Resume**, **Retry Delay Max**.
 - **Consent Debug Geography** and **Test Device Ids**: test the consent form and get test ads on real devices (editor and development builds only).
 
 # Use
@@ -85,7 +85,7 @@ In the editor, where the SDK draws no native, a placeholder painted with IMGUI s
 bool shown = await Ads.ShowInterstitialAsync();
 ```
 
-Returns false without showing when the ad is not loaded yet or **Interstitial Interval** has not passed.
+Returns false without showing when the ad is not loaded yet, or **Interstitial Start Delay** or **Interstitial Interval** has not passed.
 
 ## Rewarded
 
